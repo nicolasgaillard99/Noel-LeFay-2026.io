@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Qui fait quoi à Le Fay</title>
-<meta name="claude:search" content="Petite application mobile de planning des services pour un week-end de Noël en famille. Un écran d'accueil propose son planning personnel ou celui de tout le monde, en vue par repas, en tableau façon emploi du temps ou en fiche par jeune, avec un affichage simple ou détaillé. Style carnet de Noël vert sapin et rouge houx.">
+<meta name="claude:search" content="Petite application mobile de planning des services pour un week-end de Noël en famille. Un écran d'accueil propose son planning personnel ou celui de tout le monde, en tableau façon emploi du temps ou en fiche par personne, avec un affichage simple ou détaillé, et les tâches communes des cuisiniers et de tout le monde. Style carnet de Noël vert sapin et rouge houx.">
 <meta name="theme-color" content="#1F4D3A">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -87,7 +87,7 @@ main{max-width:760px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-right)
 .grid td{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 2px;text-align:center;vertical-align:middle}
 .grid td.empty{background:var(--soft);border-color:transparent}
 .grid .lab{position:sticky;left:0;z-index:1;background:var(--bg)!important;border:0;text-align:start;padding:2px;width:62px}
-.grid td.lab{font-size:11.5px;font-weight:800;line-height:1.15}
+.grid td.lab{hyphens:auto;-webkit-hyphens:auto;font-size:11.5px;font-weight:800;line-height:1.15}
 .grid td.lab .ic{width:30px;height:30px;border-radius:9px;margin-bottom:3px}
 .grid td.lab .d{display:none}
 .grid .chip{font-size:11.5px;padding:2px 3px;margin:2px 0;display:block;overflow:hidden;text-overflow:ellipsis}
@@ -105,6 +105,30 @@ main{max-width:760px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-right)
 .line{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:10px}
 .line .when{flex:none;width:64px;text-align:center;border-radius:12px;padding:6px 2px;color:#fff;font-weight:800;line-height:1.1;font-size:15px}
 .line .when small{display:block;font-size:12px;font-weight:600;opacity:.9}
+.chip.grp{background:var(--soft);border:1px dashed var(--mut);color:var(--ink);font-weight:700}
+.grid .chip.grp{white-space:normal;overflow:visible;text-overflow:clip;hyphens:manual;line-height:1.15;padding:3px 2px;border-radius:8px}
+.grid .short{display:inline}.grid .full{display:none}
+@media(min-width:600px){.grid .short{display:none}.grid .full{display:inline}}
+.grid .span{font-weight:700;font-size:13px;color:var(--mut)}
+.cond{margin:0;padding:10px 14px 12px;border-top:1px dashed var(--line);background:linear-gradient(var(--soft),var(--soft))}
+.meal>.cond{background:none}
+.line+.cond,.bar+.cond,.hint+.cond,.cond+.cond{margin-top:10px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.ct{margin:0 0 6px;font-weight:800;font-size:14px;color:var(--red)}
+.cond ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.cond li{display:flex;gap:10px;align-items:flex-start;line-height:1.25}
+.cond li .ic{width:32px;height:32px;border-radius:9px}
+.cond li b{font-size:15px;display:block}
+.cond li .d{display:block;color:var(--mut);font-size:13px}
+.card p.nm{font-size:19px}
+.lead2{margin:16px 0 0;font-weight:800;font-size:17px}
+.line .when{width:76px}
+.line.now{border:2px solid var(--red)}
+.tt{font-size:17px;display:block;line-height:1.25}
+.with{display:block;color:var(--mut);font-size:14px;margin-top:2px}
+.badge{display:inline-block;margin-top:6px;background:var(--red);color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:2px 10px}
+.remind{margin-top:18px;background:var(--soft);border-radius:16px;padding:12px 16px}
+.remind ul{margin:0;padding-left:18px;display:grid;gap:8px;font-size:15px;line-height:1.4}
+.remind b{color:var(--ink)}
 .foot{margin-top:26px;color:var(--mut);font-size:13px;text-align:center}
 </style>
 <main>
@@ -114,77 +138,101 @@ main{max-width:760px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-right)
 
 <script>
 {
-const D={"G": {"VS": {"debar": ["Marie"], "cuisine": ["Julie", "Rémi"], "laver": ["Nicolas"], "bois": ["Gabin", "Lucas"]}, "SM": {"couvert": ["Manon", "Marie"], "debar": ["Nicolas", "Julie"], "cuisine": ["Gabin", "Lucas"], "laver": ["Axel", "Lisa"], "bois": ["Reda", "Rémi"], "poub": ["Coraline"]}, "SS": {"couvert": ["Gabin", "Julie"], "debar": ["Lucas", "Reda"], "cuisine": ["Marie", "Lisa"], "laver": ["Coraline", "Rémi"], "bois": ["Nicolas", "Axel"], "poub": ["Manon"]}, "D": {"couvert": ["Reda", "Nicolas"], "debar": ["Lisa", "Rémi"], "cuisine": ["Manon", "Coraline"], "laver": ["Lucas", "Julie"], "bois": ["Axel", "Gabin"]}}, "people": ["Gabin", "Lucas", "Axel", "Marie", "Coraline", "Reda", "Julie", "Nicolas", "Rémi", "Manon", "Lisa"]};
-const COL={'Gabin':'#F6D7A7','Lucas':'#CDE7F0','Axel':'#D9E8C9','Marie':'#F5C6CB','Coraline':'#E3D5F2','Reda':'#FCE5A4','Julie':'#F9D2E4','Nicolas':'#C9DDF7','Rémi':'#D5EFE3','Manon':'#FAD9C1','Lisa':'#E1E4F7'};
+const D={"G": {"VS": {"debar": ["Rémi", "Julie"], "cuisine": ["Julie", "Marie", "Gabin"], "vaisselle": ["@tous"], "salle": ["@couche"], "laver": ["Lucas"]}, "SM": {"couvert": ["@cuis"], "debar": ["@cuis"], "cuisine": ["@cuis"], "vaisselle": ["@tous"], "laver": ["@cuis"], "bois": ["Gabin", "Axel", "Lucas"], "poub": ["Cyril", "Rémi"]}, "SS": {"couvert": ["@cuis"], "debar": ["@cuis"], "cuisine": ["@cuis"], "vaisselle": ["@tous"], "salle": ["@couche"], "laver": ["@cuis"], "bois": ["Nicolas", "Reda"], "poub": ["Reda", "Axel"]}, "D": {"couvert": ["Lisa", "Manon", "Marie", "Coraline"], "debar": ["@tous"], "cuisine": ["@tous"], "vaisselle": ["@tous"], "laver": ["@tous"], "bois": ["Cyril", "Nicolas"], "poub": ["@tous"], "lit": ["@tous"]}}, "people": ["Gabin", "Lucas", "Axel", "Marie", "Coraline", "Reda", "Julie", "Nicolas", "Rémi", "Manon", "Lisa", "Cyril"]};
+const COL={'Gabin':'#F6D7A7','Lucas':'#CDE7F0','Axel':'#D9E8C9','Marie':'#F5C6CB','Coraline':'#E3D5F2','Reda':'#FCE5A4','Julie':'#F9D2E4','Nicolas':'#C9DDF7','Rémi':'#D5EFE3','Manon':'#FAD9C1','Lisa':'#E1E4F7','Cyril':'#EADFC8'};
+const GRP={'@cuis':['Ceux qui ont préparé le repas','Cuisi&shy;niers'],'@tous':['Tout le monde','Tous'],'@couche':['Les couche-tard','Couche-tard']};
 const DAYS=[{id:'ven',name:'Vendredi',ab:'Ven.',date:'18 déc.',d:18,meals:[['VS','Soir']]},{id:'sam',name:'Samedi',ab:'Sam.',date:'19 déc.',d:19,meals:[['SM','Midi'],['SS','Soir']]},{id:'dim',name:'Dimanche',ab:'Dim.',date:'20 déc.',d:20,meals:[['D','Midi']]}];
 const MEALS=DAYS.flatMap(d=>d.meals.map(([k,l])=>({k,l,d})));
-const T={couvert:['Mettre le couvert',''],debar:['Débarrasser les tables','Après le repas'],cuisine:['Ranger la cuisine','Mettre la vaisselle dans le lave-vaisselle, la ranger dans les placards une fois propre, ranger la nourriture dans les frigos'],laver:['Laver les tables','Après le repas'],bois:['Recharger en bois les cheminées','Et donner un petit coup de balai vers les cheminées'],poub:['Évacuer les poubelles','']};
-const SHORT={couvert:'Couvert',debar:'Débarrasser',cuisine:'Ranger la cuisine',laver:'Laver les tables',bois:'Bois des cheminées',poub:'Poubelles'};
-const ORDER=['couvert','debar','cuisine','laver','bois','poub'];
-const IC={couvert:'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-1.7 0-3 2-3 5v4h3v9"/>',debar:'<ellipse cx="12" cy="8" rx="8" ry="3"/><path d="M4 8v3c0 1.7 3.6 3 8 3s8-1.3 8-3V8M4 11v4c0 1.7 3.6 3 8 3s8-1.3 8-3v-4"/>',cuisine:'<path d="M3 12h18a9 9 0 0 1-18 0z"/><circle cx="9" cy="6" r="1.5"/><circle cx="14" cy="4" r="1"/><circle cx="16" cy="8" r="1.2"/>',laver:'<rect x="3" y="10" width="14" height="8" rx="2"/><path d="M19 3v4M17 5h4M20 11v3M18.5 12.5h3"/>',bois:'<path d="M12 3c2 3 5 4.5 5 8a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-4 1-7z"/><path d="M4 21l16-3M4 18l16 3"/>',poub:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>'};
+const T={couvert:['Mettre le couvert',''],debar:['Débarrasser les tables','Après le repas'],cuisine:['Ranger la cuisine','Mettre la vaisselle dans le lave-vaisselle, la ranger dans les placards une fois propre, ranger la nourriture dans les frigos'],vaisselle:['Nettoyer et ranger sa vaisselle après avoir cuisiné',''],salle:['Ranger la salle à manger avant d’aller se coucher',''],laver:['Laver les tables','Après le repas'],bois:['Recharger en bois les cheminées','Et donner un petit coup de balai'],poub:['Vider les poubelles','Verre, compost et autres'],lit:['Refaire son lit en enlevant les taies d’oreiller','']};
+const TS={couvert:'Mettre le couvert',debar:'Débarrasser',cuisine:'Ranger la cuisine',vaisselle:'Sa vaisselle après avoir cuisiné',salle:'Salle à manger, au coucher',laver:'Laver les tables',bois:'Bois des cheminées',poub:'Vider les poubelles',lit:'Refaire son lit'};
+const ORDER=['couvert','debar','cuisine','laver','bois','poub','lit'];
+const GRID=['couvert','debar','cuisine','vaisselle','salle','laver','bois','poub','lit'];
+const IC={couvert:'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-1.7 0-3 2-3 5v4h3v9"/>',debar:'<ellipse cx="12" cy="8" rx="8" ry="3"/><path d="M4 8v3c0 1.7 3.6 3 8 3s8-1.3 8-3V8M4 11v4c0 1.7 3.6 3 8 3s8-1.3 8-3v-4"/>',cuisine:'<path d="M3 12h18a9 9 0 0 1-18 0z"/><circle cx="9" cy="6" r="1.5"/><circle cx="14" cy="4" r="1"/><circle cx="16" cy="8" r="1.2"/>',vaisselle:'<path d="M5 11h14l-1.5 8h-11z"/><path d="M9 11V7a3 3 0 0 1 6 0v4"/>',salle:'<path d="M3 10h18M5 10v9M19 10v9M8 6h8"/>',laver:'<rect x="3" y="10" width="14" height="8" rx="2"/><path d="M19 3v4M17 5h4M20 11v3M18.5 12.5h3"/>',bois:'<path d="M12 3c2 3 5 4.5 5 8a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-4 1-7z"/><path d="M4 21l16-3M4 18l16 3"/>',poub:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>',lit:'<path d="M3 18V8M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/>'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icon=(k,s=24)=>`<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
-const chip=p=>`<span class="chip" style="background:${COL[p]||'#eee'}">${esc(p)}</span>`;
+const chip=(p,short)=>p[0]==='@'?`<span class="chip grp">${GRP[p][short?1:0]}</span>`:`<span class="chip" style="background:${COL[p]||'#eee'}">${esc(p)}</span>`;
 const mc=l=>l==='Soir'?'var(--green)':'var(--red)';
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
 const view=document.getElementById('view'),homeBtn=document.getElementById('home'),holly=document.getElementById('holly');
-let me=store.get('lefay-moi'); if(!D.people.includes(me)) me=null;
+let me=store.get('lefay-moi'); if(!(D.people.includes(me)||me==='@autre')) me=null;
 let detail=store.get('lefay-detail')!=='simple';
 const now=new Date();
 let day=(now.getFullYear()===2026&&now.getMonth()===11&&now.getDate()>=18&&now.getDate()<=20)?DAYS.find(x=>x.d===now.getDate()).id:'ven';
-const PERSO=['jour','weekend'],GLOBAL=['repas','tableau','jeunes'];
+const PERSO=['jour'],GLOBAL=['tableau','jeunes'],ROUTES=['accueil','qui',...PERSO,...GLOBAL];
 let route=(location.hash.slice(1)||'accueil');
+const who=k=>ORDER.filter(t=>D.G[k][t]);
 const mine=(k,p)=>ORDER.filter(t=>(D.G[k][t]||[]).includes(p));
+const grp=(k,g)=>ORDER.filter(t=>(D.G[k][t]||[]).includes(g));
 const count=p=>MEALS.reduce((a,m)=>a+mine(m.k,p).length,0);
+const meName=()=>me==='@autre'?'Planning commun':me;
 const seg=(items,cur)=>`<div class="seg" role="group" aria-label="Vue">${items.map(([id,l])=>`<button data-go="${id}" aria-pressed="${id===cur}">${l}</button>`).join('')}</div>`;
-const tog=()=>`<button class="toggle" role="switch" aria-checked="${detail}" data-detail>${'<i></i>'}Afficher les détails</button>`;
-const daysBar=p=>`<div class="days" role="group" aria-label="Jour">${DAYS.map(d=>{let n='';if(p){const c=d.meals.reduce((a,[k])=>a+mine(k,p).length,0);n=`<small>${c?c+' service'+(c>1?'s':''):'libre'}</small>`}return `<button data-day="${d.id}" aria-pressed="${d.id===day}">${d.name}<small>${d.date}</small>${n}</button>`}).join('')}</div>`;
-const notes=ids=>{let h='';if(ids.some(i=>i!=='dim'))h+=`<p class="note"><b>Couche-tard${ids.length===1?'':', vendredi et samedi soir'}&nbsp;:</b> ranger la salle à manger avant d’aller se coucher.</p>`;if(ids.includes('dim'))h+=`<p class="note"><b>Dimanche, tout le monde&nbsp;:</b> évacuer les poubelles et refaire son lit en enlevant les taies d’oreiller.</p>`;return h};
-const taskRow=(t,ps,self)=>{const others=self?ps.filter(p=>p!==self):ps;let h=`<div class="task"><div class="ic">${icon(t)}</div><div><b>${T[t][0]}</b>`;if(detail&&T[t][1])h+=`<span class="d">${T[t][1]}</span>`;if(!self)h+=`<div class="chips">${ps.map(chip).join('')}</div>`;else if(detail)h+=`<div class="chips">${others.length?'<span class="d" style="display:inline">Avec </span>'+others.map(chip).join(''):'<span class="d">Seul(e) sur cette tâche</span>'}</div>`;return h+'</div></div>'};
-
-const ROUTES=['accueil','qui',...PERSO,...GLOBAL];
+const tog=()=>`<button class="toggle" role="switch" aria-checked="${detail}" data-detail><i></i>Afficher les détails</button>`;
+const daysBar=p=>`<div class="days" role="group" aria-label="Jour">${DAYS.map(d=>{let n='';if(p&&p!=='@autre'){const c=d.meals.reduce((a,[k])=>a+mine(k,p).length,0);n=`<small>${c?c+' service'+(c>1?'s':''):'tâches communes'}</small>`}return `<button data-day="${d.id}" aria-pressed="${d.id===day}">${d.name}<small>${d.date}</small>${n}</button>`}).join('')}</div>`;
+const VAIS=`<p class="note"><b>Tout le week-end, tout le monde&nbsp;:</b> nettoyer et ranger sa vaisselle après avoir cuisiné.</p>`;
+const COUCHE=`<p class="note"><b>Les couche-tard, vendredi et samedi soir&nbsp;:</b> ranger la salle à manger avant d’aller se coucher.</p>`;
+const notes=ids=>VAIS+(ids.some(i=>i!=='dim')?COUCHE:'');
+const desc=t=>detail&&T[t][1]?`<span class="d">${T[t][1]}</span>`:'';
+const taskRow=(t,ps,self)=>{let h=`<div class="task"><div class="ic">${icon(t)}</div><div><b>${T[t][0]}</b>${desc(t)}`;if(!self)h+=`<div class="chips">${ps.map(p=>chip(p)).join('')}</div>`;else if(detail){const o=ps.filter(p=>p!==self);h+=`<div class="chips">${o.length?'<span class="d" style="display:inline">Avec </span>'+o.map(p=>chip(p)).join(''):'<span class="d">Seul(e) sur cette tâche</span>'}</div>`}return h+'</div></div>'};
+const groupBox=(k,g,title)=>{const ts=grp(k,g);if(!ts.length)return '';return `<div class="cond"><p class="ct">${title}</p><ul>${ts.map(t=>`<li><span class="ic">${icon(t,20)}</span><span><b>${T[t][0]}</b>${desc(t)}</span></li>`).join('')}</ul></div>`};
+function mealPerso(k,l,d){
+  const ts=me==='@autre'?[]:mine(k,me);
+  let h=`<section class="meal"><h3 style="background:${mc(l)}">${d.name} ${l.toLowerCase()}</h3>`;
+  if(ts.length)h+=ts.map(t=>taskRow(t,D.G[k][t],me)).join('');
+  else if(me!=='@autre')h+=`<p class="free">Pas de service à ton nom à ce repas.</p>`;
+  h+=groupBox(k,'@tous','Pour tout le monde')+groupBox(k,'@cuis','Si tu as préparé ce repas');
+  return h+'</section>';
+}
 function render(){
-  if(route==='planning')route='repas';
+  if(route==='planning'||route==='repas')route='tableau';
+  if(route==='weekend')route='jour';
   if(!ROUTES.includes(route))route='accueil';
   const r=route;
   homeBtn.hidden=r==='accueil';holly.style.display=r==='accueil'?'':'none';
   if(r==='accueil'){
+    const sub=me==='@autre'?'Les rappels pour tout le monde':me?`Les tâches de ${esc(me)}`:'Choisis ton prénom et vois tes services';
     view.innerHTML=`<p class="intro">Que veux-tu voir&#8239;?</p><div class="choices">
-<button class="choice" data-go="${me?'jour':'qui'}" style="background:var(--red)"><span class="big"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></span><span><span class="t">Mon planning</span><span class="s">${me?`Les services de ${esc(me)}, jour par jour`:'Choisis ton prénom et vois tes services'}</span></span></button>
-<button class="choice" data-go="repas" style="background:var(--green)"><span class="big"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 10h18M9 4v17M15 4v17"/></svg></span><span><span class="t">Tout le monde</span><span class="s">Par repas, en tableau ou par jeune</span></span></button>
-</div>${me?`<p class="hint">Tu n’es pas ${esc(me)}&#8239;? <button class="ghost" data-go="qui" style="min-height:40px;margin-left:4px">Changer de prénom</button></p>`:''}<div style="margin-top:14px">${tog()}</div>`;return;
+<button class="choice" data-go="${me?'jour':'qui'}" style="background:var(--red)"><span class="big"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></span><span><span class="t">Mon planning</span><span class="s">${sub}</span></span></button>
+<button class="choice" data-go="tableau" style="background:var(--green)"><span class="big"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 10h18M9 4v17M15 4v17"/></svg></span><span><span class="t">Tout le monde</span><span class="s">Le planning global ou une fiche par personne</span></span></button>
+</div>${me?`<p class="hint">${me==='@autre'?'Tu es dans la liste':`Tu n’es pas ${esc(me)}`}&#8239;? <button class="ghost" data-go="qui" style="min-height:40px;margin-left:4px">Changer</button></p>`:''}<div style="margin-top:14px">${tog()}</div>`;return;
   }
   if(r==='qui'||(PERSO.includes(r)&&!me)){
-    view.innerHTML=`<p class="intro">Qui es-tu&#8239;?</p><div class="who">${D.people.map(p=>`<button data-me="${esc(p)}" style="background:${COL[p]}">${esc(p)}</button>`).join('')}</div>`;return;
+    view.innerHTML=`<p class="intro">Qui es-tu&#8239;?</p><div class="who">${D.people.map(p=>`<button data-me="${esc(p)}" style="background:${COL[p]}">${esc(p)}</button>`).join('')}</div><button class="ghost" data-me="@autre" style="width:100%;margin-top:12px">Je ne suis pas dans la liste</button><p class="hint">Sans prénom, tu vois les tâches communes&nbsp;: celles de tout le monde et celles de ceux qui ont préparé le repas.</p>`;return;
   }
   if(PERSO.includes(r)){
-    let h=`<div class="bar"><h2>${esc(me)}</h2><button class="ghost" data-go="qui">Changer</button></div>`+seg([['jour','Jour par jour'],['weekend','Tout mon week-end']],r)+`<div class="bar">${tog()}</div>`;
-    if(r==='jour'){
-      const d=DAYS.find(x=>x.id===day);h+=daysBar(me);
-      for(const [k,l] of d.meals){const ts=mine(k,me);h+=`<section class="meal"><h3 style="background:${mc(l)}">${d.name} ${l.toLowerCase()}</h3>${ts.length?ts.map(t=>taskRow(t,D.G[k][t],me)).join(''):'<p class="free">Pas de service à ce repas. Profite bien.</p>'}</section>`}
-      view.innerHTML=h+notes([d.id]);return;
+    const today=DAYS.find(x=>x.id===day&&now.getMonth()===11&&now.getDate()===x.d);
+    let h=`<div class="bar"><h2>${esc(meName())}</h2><button class="ghost" data-go="qui">Changer</button></div>`;
+    if(me!=='@autre'){
+      const items=MEALS.flatMap(m=>mine(m.k,me).map(t=>({m,t})));
+      h+=`<p class="lead2">${items.length?(items.length>1?`Tes ${items.length} tâches du week-end`:'Ta tâche du week-end'):'Aucune tâche à ton nom'}</p>`;
+      h+=items.map(({m,t})=>{const o=D.G[m.k][t].filter(p=>p!==me);const isToday=today&&m.d.id===today.id;return `<div class="line${isToday?' now':''}"><span class="when" style="background:${mc(m.l)}"><small>${m.d.name}</small>${m.l}</span><div class="ic">${icon(t)}</div><div><b class="tt">${T[t][0]}</b>${o.length?`<span class="with">avec ${o.map(esc).join(', ')}</span>`:''}${isToday?'<span class="badge">Aujourd’hui</span>':''}</div></div>`}).join('');
     }
-    const n=count(me);h+=`<p class="hint" style="font-size:15px">${n} services ce week-end.</p>`;
-    for(const m of MEALS){for(const t of mine(m.k,me)){const o=D.G[m.k][t].filter(p=>p!==me);h+=`<div class="line"><span class="when" style="background:${mc(m.l)}"><small>${m.d.ab}</small>${m.l}</span><div class="ic">${icon(t)}</div><div><b style="font-size:16px;display:block;line-height:1.25">${T[t][0]}</b>${detail&&T[t][1]?`<span class="d" style="display:block;color:var(--mut);font-size:14px">${T[t][1]}</span>`:''}${detail&&o.length?`<div class="chips"><span style="color:var(--mut);font-size:14px">Avec </span>${o.map(chip).join('')}</div>`:''}</div></div>`}}
-    view.innerHTML=h+notes(['ven','dim']);return;
+    h+=`<section class="remind"><p class="ct">Rappels pour tout le monde</p><ul>
+<li><b>Samedi midi et soir&nbsp;:</b> si tu as préparé le repas, tu mets le couvert, débarrasses, ranges la cuisine et laves les tables.</li>
+<li><b>Dimanche midi&nbsp;:</b> tout le monde débarrasse, range la cuisine, lave les tables, vide les poubelles et refait son lit.</li>
+<li><b>Tout le week-end&nbsp;:</b> nettoie et range ta vaisselle après avoir cuisiné.</li>
+<li><b>Le soir&nbsp;:</b> les couche-tard rangent la salle à manger avant d’aller se coucher.</li>
+</ul></section>`;
+    view.innerHTML=h;return;
   }
-  let h=seg([['repas','Par repas'],['tableau','Tableau'],['jeunes','Par jeune']],r)+`<div class="bar">${tog()}</div>`;
+  let h=seg([['tableau','Planning global'],['jeunes','Par personne']],r)+`<div class="bar">${tog()}</div>`;
   if(r==='tableau'){
     h+=`<div class="grid${detail?' det':''}"><table><thead><tr><th class="lab" scope="col"><span style="position:absolute;width:1px;height:1px;overflow:hidden">Tâche</span></th>${MEALS.map(m=>`<th scope="col" style="background:${mc(m.l)}"><small>${m.d.ab} ${m.d.d}</small>${m.l}</th>`).join('')}</tr></thead><tbody>`;
-    h+=ORDER.map(t=>`<tr><td class="lab"><span class="ic">${icon(t,18)}</span>${T[t][0]}${T[t][1]?`<span class="d">${T[t][1]}</span>`:''}</td>${MEALS.map(m=>{const ps=D.G[m.k][t]||[];return ps.length?`<td>${ps.map(chip).join('')}</td>`:'<td class="empty"></td>'}).join('')}</tr>`).join('');
-    view.innerHTML=h+`</tbody></table></div>`+notes(['ven','dim']);return;
+    for(const t of GRID){
+      const lab=`<td class="lab"><span class="ic">${icon(t,18)}</span><span class="full">${T[t][0]}</span><span class="short">${TS[t]}</span>${T[t][1]?`<span class="d">${T[t][1]}</span>`:''}</td>`;
+      if(t==='vaisselle'){h+=`<tr>${lab}<td colspan="4">${chip('@tous',true)} <span class="span">tout le week-end</span></td></tr>`;continue}
+      h+=`<tr>${lab}${MEALS.map(m=>{const ps=D.G[m.k][t]||[];return ps.length?`<td>${ps.map(p=>chip(p,true)).join('')}</td>`:'<td class="empty"></td>'}).join('')}</tr>`;
+    }
+    view.innerHTML=h+`</tbody></table></div><p class="hint">Cuisiniers&nbsp;: ceux qui ont préparé le repas. Tous&nbsp;: tout le monde.</p>`;return;
   }
   if(r==='jeunes'){
     h+='<div class="cards">';
     for(const p of D.people){
       const rows=MEALS.flatMap(m=>mine(m.k,p).map(t=>{const o=D.G[m.k][t].filter(x=>x!==p);return `<li><span class="ic">${icon(t,20)}</span><span><small>${m.d.name} ${m.l.toLowerCase()}</small><b>${T[t][0]}</b>${detail&&o.length?`<em>avec ${o.map(esc).join(', ')}</em>`:''}</span></li>`}));
-      h+=`<section class="card"><button class="nm" data-me="${esc(p)}" aria-label="Ouvrir le planning de ${esc(p)}" style="background:${COL[p]}">${esc(p)}<small>${rows.length} services ›</small></button><ul>${rows.join('')}</ul></section>`;
+      h+=`<section class="card"><button class="nm" data-me="${esc(p)}" aria-label="Ouvrir le planning de ${esc(p)}" style="background:${COL[p]}">${esc(p)}<small>${rows.length} service${rows.length>1?'s':''} ›</small></button><ul>${rows.join('')}</ul></section>`;
     }
-    view.innerHTML=h+'</div><p class="hint">Touche un prénom pour ouvrir le planning de la personne.</p>'+notes(['ven','dim']);return;
+    h+=`<section class="card"><p class="nm" style="background:var(--soft);color:var(--ink);margin:0">Pour tout le monde</p><ul><li><span class="ic">${icon('lit',20)}</span><span><small>Dimanche midi</small><b>Débarrasser, ranger la cuisine, laver les tables, vider les poubelles, refaire son lit</b></span></li><li><span class="ic">${icon('vaisselle',20)}</span><span><small>Tout le week-end</small><b>Nettoyer et ranger sa vaisselle après avoir cuisiné</b></span></li><li><span class="ic">${icon('cuisine',20)}</span><span><small>Samedi midi et soir, les cuisiniers</small><b>Couvert, débarrasser, ranger la cuisine, laver les tables</b></span></li></ul></section>`;
+    view.innerHTML=h+'</div><p class="hint">Touche un prénom pour ouvrir le planning de la personne.</p>'+COUCHE;return;
   }
-  const d=DAYS.find(x=>x.id===day);h+=daysBar(null);
-  for(const [k,l] of d.meals)h+=`<section class="meal"><h3 style="background:${mc(l)}">${d.name} ${l.toLowerCase()}</h3>${ORDER.filter(t=>D.G[k][t]).map(t=>taskRow(t,D.G[k][t],null)).join('')}</section>`;
-  view.innerHTML=h+notes([d.id]);
 }
 const go=r=>{route=r;if(location.hash.slice(1)!==r)location.hash=r;render();window.scrollTo(0,0)};
 view.addEventListener('click',e=>{
